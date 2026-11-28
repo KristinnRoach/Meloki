@@ -9,9 +9,10 @@ Status overview only: one line per item, no implementation details.
 - [x] Sound: built-in General MIDI instruments + load `.sf2`, instrument picker
 - [x] Song: load MIDI file → steps; typing modes to compare: next note/chord (one track), next onset (all tracks), next beat
 - [x] Free mode: hotkey shows minimal indicator that takes focus; keys play notes (piano layout on letter rows, Z/X octave); Esc/hotkey exits
+- [x] Settings window: hotkeys and launch at login
 
-## Next (MVP)
-- [ ] Settings: hotkeys, file pickers, launch at login
+## Next
+- [ ] Try the MVP live: permission prompt, typing modes, free mode focus, settings window
 
 ## Later
 - [ ] Pick default typing mode after user testing

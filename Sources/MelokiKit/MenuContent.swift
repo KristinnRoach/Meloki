@@ -27,6 +27,7 @@ public struct MenuContent: View {
         SongMenu(state: state)
         SoundMenu(state: state)
         Divider()
+        SettingsButton()
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
@@ -92,6 +93,18 @@ private struct SoundMenu: View {
             Button("Add SoundFont…") { state.addSoundBanks() }
             Button("Show Sounds Folder") { state.soundLibrary.showInFinder() }
         }
+    }
+}
+
+private struct SettingsButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Settings…") {
+            NSApp.activate()
+            openWindow(id: SettingsView.windowID)
+        }
+        .keyboardShortcut(",")
     }
 }
 

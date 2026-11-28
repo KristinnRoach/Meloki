@@ -11,5 +11,12 @@ struct MelokiApp: App {
         } label: {
             MenuBarIcon(isEnabled: state.isEnabled)
         }
+
+        Window("Meloki Settings", id: SettingsView.windowID) {
+            SettingsView()
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 }

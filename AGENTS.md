@@ -20,5 +20,10 @@ macOS menu bar app: plays a note per key press (stepping through a chosen MIDI s
 - Add dependencies only when a feature needs them; prefer Apple frameworks (AVFoundation, AudioToolbox).
 - `IDERunDestination: Supported platforms ... is empty` from xcodebuild is harmless noise.
 
+## Decisions
+- "Enabled" controls typing sounds only; free mode works either way.
+- Imported songs and sounds are copied into the app's Application Support folder, so no security-scoped bookmarks are needed.
+- All three typing modes stay until user testing picks a default.
+
 ## Roadmap
 `ROADMAP.md` is the quick status overview. Update it in the same change when an item's status changes. Keep one line per item, no implementation details. Whenever you touch it, remove or reword items that are done-and-irrelevant, duplicated, stale, ambiguous, or misleading.

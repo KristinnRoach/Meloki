@@ -225,6 +225,7 @@ public final class AppState {
     }
 
     private func updateSteps() {
+        stopAllNotes()
         steps = song?.steps(mode: typingMode, trackID: trackID) ?? []
         nextStepIndex = 0
     }
