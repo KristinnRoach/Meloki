@@ -15,11 +15,11 @@ struct AppStateTests {
     }
 
     @Test func enabledByDefault() {
-        #expect(AppState(defaults: defaults, registerHotkeys: false).isEnabled)
+        #expect(AppState(defaults: defaults, isLive: false).isEnabled)
     }
 
     @Test func enabledStatePersists() {
-        AppState(defaults: defaults, registerHotkeys: false).isEnabled = false
-        #expect(!AppState(defaults: defaults, registerHotkeys: false).isEnabled)
+        AppState(defaults: defaults, isLive: false).isEnabled = false
+        #expect(!AppState(defaults: defaults, isLive: false).isEnabled)
     }
 }

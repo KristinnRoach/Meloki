@@ -13,6 +13,14 @@ public struct MenuContent: View {
     public var body: some View {
         Toggle("Enabled", isOn: $state.isEnabled)
             .globalKeyboardShortcut(.toggleEnabled)
+        switch state.listeningStatus {
+        case .needsPermission:
+            Button("Allow Input Monitoring…") { state.openInputMonitoringSettings() }
+        case .failed:
+            Button("Retry Listening") { state.updateKeyListening() }
+        case .off, .listening:
+            EmptyView()
+        }
         Divider()
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
