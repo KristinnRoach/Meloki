@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 extension KeyboardShortcuts.Name {
     static let toggleEnabled = Self("toggleEnabled", initial: .init(.m, modifiers: [.control, .option]))
+    static let toggleFreeMode = Self("toggleFreeMode", initial: .init(.p, modifiers: [.control, .option]))
 }
 
 /// App-wide state shared by the menu, the key listener and the synth.
@@ -20,15 +21,12 @@ public final class AppState {
         static let trackID = "trackID"
     }
 
-    /// Master switch: when off, key presses play nothing.
+    /// Plays sounds while typing in other apps. Free mode works either way.
     public var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: Key.isEnabled)
             updateKeyListening()
-            if !isEnabled {
-                heldNotes.removeAll()
-                synth.stop()
-            }
+            if !isEnabled { stopAllNotes() }
         }
     }
 
@@ -83,6 +81,21 @@ public final class AppState {
         }
     }
 
+    /// While on, a small panel takes keyboard focus and the letter keys play a piano (see `PianoKeyboard`).
+    var isFreeModeOn = false {
+        didSet {
+            guard isFreeModeOn != oldValue else { return }
+            stopAllNotes()
+            if isFreeModeOn {
+                freeModePanel?.show()
+            } else {
+                freeModePanel?.hide()
+            }
+        }
+    }
+
+    private(set) var piano = PianoKeyboard()
+
     /// Nil when no song is chosen or its file can't be read.
     private(set) var song: Song?
     private(set) var songNames: [String]
@@ -93,6 +106,7 @@ public final class AppState {
     @ObservationIgnored private let isLive: Bool
     @ObservationIgnored private let keyListener = KeyListener()
     @ObservationIgnored private let synth = Synth()
+    @ObservationIgnored private var freeModePanel: FreeModePanel?
     @ObservationIgnored private var startListeningTask: Task<Void, Never>?
     /// Notes started by each key that is still held down, stopped when it is released.
     @ObservationIgnored private var heldNotes: [UInt16: [UInt8]] = [:]
@@ -133,8 +147,17 @@ public final class AppState {
         KeyboardShortcuts.onKeyUp(for: .toggleEnabled) { [weak self] in
             self?.isEnabled.toggle()
         }
+        KeyboardShortcuts.onKeyUp(for: .toggleFreeMode) { [weak self] in
+            self?.isFreeModeOn.toggle()
+        }
         keyListener.onKeyDown = { [weak self] in self?.keyDown($0) }
         keyListener.onKeyUp = { [weak self] in self?.keyUp($0) }
+
+        let panel = FreeModePanel(content: FreeModeIndicator { [weak self] in self?.piano.octave ?? 0 })
+        panel.onKeyDown = { [weak self] in self?.freeModeKeyDown($0) }
+        panel.onKeyUp = { [weak self] in self?.keyUp($0) }
+        panel.onDismiss = { [weak self] in self?.isFreeModeOn = false }
+        freeModePanel = panel
         loadInstrument()
         updateKeyListening()
     }
@@ -207,22 +230,43 @@ public final class AppState {
     }
 
     private func keyDown(_ keyCode: UInt16) {
+        // In free mode the panel has focus and handles keys itself.
+        guard !isFreeModeOn else { return }
         keyUp(keyCode)  // In case a key-up was missed.
         guard !steps.isEmpty else {
-            return hold([StepNote(key: melody.nextNote(), velocity: 100, delay: 0, duration: 0)], for: keyCode)
+            return hold([(melody.nextNote(), velocity: 100)], for: keyCode)
         }
         let step = steps[nextStepIndex]
         nextStepIndex = (nextStepIndex + 1) % steps.count
         if typingMode.holdsNotesUntilKeyUp {
-            hold(step, for: keyCode)
+            hold(step.map { ($0.key, $0.velocity) }, for: keyCode)
         } else {
             playTimed(step)
         }
     }
 
-    private func hold(_ step: Step, for keyCode: UInt16) {
-        step.forEach { synth.noteOn($0.key, velocity: $0.velocity) }
-        heldNotes[keyCode] = step.map(\.key)
+    private func freeModeKeyDown(_ keyCode: UInt16) {
+        switch keyCode {
+        case PianoKeyboard.octaveDownKeyCode:
+            piano.shiftOctave(by: -1)
+        case PianoKeyboard.octaveUpKeyCode:
+            piano.shiftOctave(by: 1)
+        default:
+            guard let note = piano.note(forKeyCode: keyCode) else { return }
+            keyUp(keyCode)
+            hold([(note, velocity: 100)], for: keyCode)
+        }
+    }
+
+    private func hold(_ notes: [(key: UInt8, velocity: UInt8)], for keyCode: UInt16) {
+        notes.forEach { synth.noteOn($0.key, velocity: $0.velocity) }
+        heldNotes[keyCode] = notes.map(\.key)
+    }
+
+    /// Also cancels song notes still scheduled to play.
+    private func stopAllNotes() {
+        heldNotes.removeAll()
+        synth.stop()
     }
 
     private func playTimed(_ step: Step) {

@@ -21,6 +21,8 @@ public struct MenuContent: View {
         case .off, .listening:
             EmptyView()
         }
+        Toggle("Free Mode", isOn: $state.isFreeModeOn)
+            .globalKeyboardShortcut(.toggleFreeMode)
         Divider()
         SongMenu(state: state)
         SoundMenu(state: state)

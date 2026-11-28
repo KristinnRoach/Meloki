@@ -69,7 +69,7 @@ final class Synth {
         }
     }
 
-    /// Silences everything and releases the audio hardware while Meloki is off.
+    /// Silences everything, cancels scheduled notes and releases the audio hardware until the next note.
     func stop() {
         session += 1
         holdCounts.removeAll()
