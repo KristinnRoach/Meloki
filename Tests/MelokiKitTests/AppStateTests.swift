@@ -59,6 +59,9 @@ struct AppStateTests {
         state.mode = .free
         state.isEnabled = true
 
+        let relaunched = makeState()
+        #expect(!relaunched.isEnabled)
+        relaunched.mode = .song
         #expect(!makeState().isEnabled)
     }
 

@@ -141,7 +141,10 @@ public final class AppState {
         songNames = songLibrary.fileNames()
         let mode = defaults.string(forKey: Key.mode).flatMap(Mode.init) ?? .song
         self.mode = mode
-        isEnabled = mode == .song && defaults.object(forKey: Key.isEnabled) as? Bool ?? true
+        let isEnabled = mode == .song && defaults.object(forKey: Key.isEnabled) as? Bool ?? true
+        self.isEnabled = isEnabled
+        // Saves the forced off in free mode, so switching to song mode later doesn't restore an old on.
+        defaults.set(isEnabled, forKey: Key.isEnabled)
         soundBankName = defaults.string(forKey: Key.soundBankName)
         let storedProgram = defaults.integer(forKey: Key.program)
         program = (0...127).contains(storedProgram) ? UInt8(storedProgram) : 0
@@ -164,10 +167,7 @@ public final class AppState {
         let panel = FreeModePanel(content: FreeModeIndicator { [weak self] in self?.piano.octave ?? 0 })
         panel.onKeyDown = { [weak self] in self?.freeModeKeyDown($0) }
         panel.onKeyUp = { [weak self] in self?.keyUp($0) }
-        // Hiding the panel after switching to song mode also dismisses it; that shouldn't turn off.
-        panel.onDismiss = { [weak self] in
-            if self?.mode == .free { self?.isEnabled = false }
-        }
+        panel.onDismiss = { [weak self] in self?.isEnabled = false }
         freeModePanel = panel
         loadInstrument()
         updateKeyListening()
