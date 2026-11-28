@@ -13,6 +13,7 @@ macOS menu bar app with two modes: song mode plays the next part of a chosen MID
 - `Tests/MelokiKitTests/`: Swift Testing tests
 - `App/`: thin `.app` wrapper only (`@main`, entitlements). Keep logic out of it.
 - `GLOSSARY.md`: names for app concepts; use them in code and UI.
+- `README.md`: short and user-facing (what the app does). Developer details go in `docs/`.
 - `project.yml`: XcodeGen spec. `Meloki.xcodeproj` is generated and gitignored; never edit it, change `project.yml` instead.
 
 ## Constraints
@@ -26,6 +27,11 @@ macOS menu bar app with two modes: song mode plays the next part of a chosen MID
 - One "Enabled" toggle, hotkey and Esc turn the current mode on or off. The mode is remembered, but free mode starts off at launch because it takes keyboard focus.
 - Imported songs and sounds are copied into the app's Application Support folder, so no security-scoped bookmarks are needed.
 - All three step modes stay until user testing picks a default.
+
+## Workflow
+- Substantial changes: a branch, one commit per step, a PR, squash merge. Typo and small doc fixes can go straight to `main`.
+- Update `ROADMAP.md`, `AGENTS.md`, `GLOSSARY.md` and `docs/` in the same change that makes them stale.
+- Keep the repo tidy: no stray files, work-in-progress commits on `main`, or leftover branches.
 
 ## Roadmap
 `ROADMAP.md` is the quick status overview. Update it in the same change when an item's status changes. Keep one line per item, no implementation details. Whenever you touch it, remove or reword items that are done-and-irrelevant, duplicated, stale, ambiguous, or misleading.

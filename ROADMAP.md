@@ -11,6 +11,7 @@ Status overview only: one line per item, no implementation details.
 - [x] Song: load MIDI file → steps; step modes to compare: next note/chord (one track), next onset (all tracks), next beat
 - [x] Free mode: minimal indicator that takes focus; keys play notes (piano layout on letter rows, Z/X octave)
 - [x] Settings window: hotkey and launch at login
+- [x] GitHub: public repo, CI, README
 
 ## Next
 - [ ] Try the MVP live: permission prompt, step modes, mode switching, free mode focus, settings window
