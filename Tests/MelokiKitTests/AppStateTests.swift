@@ -25,24 +25,41 @@ struct AppStateTests {
     @Test func defaultSettings() {
         let state = makeState()
         #expect(state.isEnabled)
+        #expect(state.mode == .song)
         #expect(state.soundBankName == nil)
         #expect(state.program == 0)
         #expect(state.songName == nil)
-        #expect(state.typingMode == .melody)
+        #expect(state.stepMode == .melody)
     }
 
     @Test func settingsPersist() {
         let state = makeState()
         state.isEnabled = false
+        state.mode = .free
         state.soundBankName = "Piano.sf2"
         state.program = 12
-        state.typingMode = .beat
+        state.stepMode = .beat
 
         let restored = makeState()
         #expect(!restored.isEnabled)
+        #expect(restored.mode == .free)
         #expect(restored.soundBankName == "Piano.sf2")
         #expect(restored.program == 12)
-        #expect(restored.typingMode == .beat)
+        #expect(restored.stepMode == .beat)
+    }
+
+    @Test func escapeDisables() {
+        let state = makeState()
+        state.keyDown(KeyListener.escapeKeyCode, flags: [])
+        #expect(!state.isEnabled)
+    }
+
+    @Test func freeModeStartsOff() {
+        let state = makeState()
+        state.mode = .free
+        state.isEnabled = true
+
+        #expect(!makeState().isEnabled)
     }
 
     @Test func staleTrackFallsBackToMelodyTrack() throws {

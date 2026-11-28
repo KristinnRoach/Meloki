@@ -5,6 +5,8 @@ import Foundation
 /// Needs the Input Monitoring permission; never blocks or changes events.
 @MainActor
 final class KeyListener {
+    static let escapeKeyCode: UInt16 = 53
+
     var onKeyDown: (_ keyCode: UInt16, _ flags: CGEventFlags) -> Void = { _, _ in }
     var onKeyUp: (_ keyCode: UInt16) -> Void = { _ in }
 

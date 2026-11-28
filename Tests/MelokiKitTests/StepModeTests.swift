@@ -1,7 +1,7 @@
 import Testing
 @testable import MelokiKit
 
-struct TypingModeTests {
+struct StepModeTests {
     private func note(_ key: UInt8, beat: Double) -> Song.Note {
         Song.Note(key: key, velocity: 100, beat: beat, time: beat / 2, duration: 0.25)
     }

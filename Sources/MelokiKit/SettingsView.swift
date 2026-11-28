@@ -13,8 +13,7 @@ public struct SettingsView: View {
 
     public var body: some View {
         Form {
-            recorder("Turn on or off:", name: .toggleEnabled, other: .toggleFreeMode, otherTitle: "Free mode")
-            recorder("Free mode:", name: .toggleFreeMode, other: .toggleEnabled, otherTitle: "Turn on or off")
+            KeyboardShortcuts.Recorder("Turn on or off:", name: .toggleEnabled)
             Toggle("Launch at login", isOn: launchesAtLogin)
             if loginItemStatus == .requiresApproval {
                 LabeledContent("Needs your approval in System Settings") {
@@ -50,16 +49,5 @@ public struct SettingsView: View {
             }
             loginItemStatus = SMAppService.mainApp.status
         }
-    }
-
-    /// A recorder that refuses the shortcut already used by the other action.
-    private func recorder(
-        _ title: String, name: KeyboardShortcuts.Name, other: KeyboardShortcuts.Name, otherTitle: String
-    ) -> some View {
-        KeyboardShortcuts.Recorder(title, name: name)
-            .shortcutValidation { shortcut in
-                let reason = "Already used for \(otherTitle)."
-                return shortcut == other.shortcut ? .disallow(reason: reason) : .allow
-            }
     }
 }

@@ -5,9 +5,6 @@ import UniformTypeIdentifiers
 
 extension KeyboardShortcuts.Name {
     static let toggleEnabled = Self("toggleEnabled", initial: .init(.m, modifiers: [.control, .option]))
-    static let toggleFreeMode = Self("toggleFreeMode", initial: .init(.p, modifiers: [.control, .option]))
-
-    static let allAppShortcuts: [Self] = [.toggleEnabled, .toggleFreeMode]
 }
 
 extension KeyboardShortcuts.Shortcut {
@@ -29,19 +26,29 @@ extension KeyboardShortcuts.Shortcut {
 public final class AppState {
     private enum Key {
         static let isEnabled = "isEnabled"
+        static let mode = "mode"
         static let soundBankName = "soundBankName"
         static let program = "program"
         static let songName = "songName"
-        static let typingMode = "typingMode"
+        static let stepMode = "stepMode"
         static let trackID = "trackID"
     }
 
-    /// Plays sounds while typing in other apps. Free mode works either way.
+    /// Turns the current mode on or off. Esc turns it off.
     public var isEnabled: Bool {
         didSet {
+            guard isEnabled != oldValue else { return }
             defaults.set(isEnabled, forKey: Key.isEnabled)
-            updateKeyListening()
-            if !isEnabled { stopAllNotes() }
+            updateMode()
+        }
+    }
+
+    /// Remembered across launches. Free mode always starts off, since it takes keyboard focus.
+    var mode: Mode {
+        didSet {
+            guard mode != oldValue else { return }
+            defaults.set(mode.rawValue, forKey: Key.mode)
+            updateMode()
         }
     }
 
@@ -81,9 +88,9 @@ public final class AppState {
         }
     }
 
-    var typingMode: TypingMode {
+    var stepMode: StepMode {
         didSet {
-            defaults.set(typingMode.rawValue, forKey: Key.typingMode)
+            defaults.set(stepMode.rawValue, forKey: Key.stepMode)
             updateSteps()
         }
     }
@@ -93,19 +100,6 @@ public final class AppState {
         didSet {
             defaults.set(trackID, forKey: Key.trackID)
             updateSteps()
-        }
-    }
-
-    /// While on, a small panel takes keyboard focus and the letter keys play a piano (see `PianoKeyboard`).
-    var isFreeModeOn = false {
-        didSet {
-            guard isFreeModeOn != oldValue else { return }
-            stopAllNotes()
-            if isFreeModeOn {
-                freeModePanel?.show()
-            } else {
-                freeModePanel?.hide()
-            }
         }
     }
 
@@ -145,14 +139,16 @@ public final class AppState {
         self.songLibrary = songLibrary
         soundBankNames = soundLibrary.fileNames()
         songNames = songLibrary.fileNames()
-        isEnabled = defaults.object(forKey: Key.isEnabled) as? Bool ?? true
+        let mode = defaults.string(forKey: Key.mode).flatMap(Mode.init) ?? .song
+        self.mode = mode
+        isEnabled = mode == .song && defaults.object(forKey: Key.isEnabled) as? Bool ?? true
         soundBankName = defaults.string(forKey: Key.soundBankName)
         let storedProgram = defaults.integer(forKey: Key.program)
         program = (0...127).contains(storedProgram) ? UInt8(storedProgram) : 0
         let storedSongName = defaults.string(forKey: Key.songName)
         songName = storedSongName
         song = Self.song(named: storedSongName, in: songLibrary)
-        typingMode = defaults.string(forKey: Key.typingMode).flatMap(TypingMode.init) ?? .melody
+        stepMode = defaults.string(forKey: Key.stepMode).flatMap(StepMode.init) ?? .melody
         let storedTrackID = defaults.object(forKey: Key.trackID) as? Int
         // The file may have changed since the track was chosen.
         trackID = song?.tracks.contains { $0.id == storedTrackID } == true ? storedTrackID : song?.melodyTrackID
@@ -162,16 +158,16 @@ public final class AppState {
         KeyboardShortcuts.onKeyUp(for: .toggleEnabled) { [weak self] in
             self?.isEnabled.toggle()
         }
-        KeyboardShortcuts.onKeyUp(for: .toggleFreeMode) { [weak self] in
-            self?.isFreeModeOn.toggle()
-        }
         keyListener.onKeyDown = { [weak self] in self?.keyDown($0, flags: $1) }
         keyListener.onKeyUp = { [weak self] in self?.keyUp($0) }
 
         let panel = FreeModePanel(content: FreeModeIndicator { [weak self] in self?.piano.octave ?? 0 })
         panel.onKeyDown = { [weak self] in self?.freeModeKeyDown($0) }
         panel.onKeyUp = { [weak self] in self?.keyUp($0) }
-        panel.onDismiss = { [weak self] in self?.isFreeModeOn = false }
+        // Hiding the panel after switching to song mode also dismisses it; that shouldn't turn off.
+        panel.onDismiss = { [weak self] in
+            if self?.mode == .free { self?.isEnabled = false }
+        }
         freeModePanel = panel
         loadInstrument()
         updateKeyListening()
@@ -198,11 +194,22 @@ public final class AppState {
         nextStepIndex = 0
     }
 
-    /// Listens while enabled. Without permission, asks for it and waits until it is granted.
+    /// Starts or stops key listening and the free mode panel to match `isEnabled` and `mode`.
+    private func updateMode() {
+        stopAllNotes()
+        updateKeyListening()
+        if isEnabled && mode == .free {
+            freeModePanel?.show()
+        } else {
+            freeModePanel?.hide()
+        }
+    }
+
+    /// Listens while song mode is on. Without permission, asks for it and waits until it is granted.
     func updateKeyListening() {
         guard isLive else { return }
         startListeningTask?.cancel()
-        guard isEnabled else {
+        guard isEnabled && mode == .song else {
             keyListener.stop()
             listeningStatus = .off
             return
@@ -241,22 +248,24 @@ public final class AppState {
 
     private func updateSteps() {
         stopAllNotes()
-        steps = song?.steps(mode: typingMode, trackID: trackID) ?? []
+        steps = song?.steps(mode: stepMode, trackID: trackID) ?? []
         nextStepIndex = 0
     }
 
-    private func keyDown(_ keyCode: UInt16, flags: CGEventFlags) {
-        // In free mode the panel has focus and handles keys itself.
-        guard !isFreeModeOn else { return }
+    func keyDown(_ keyCode: UInt16, flags: CGEventFlags) {
         // Global hotkeys fire on key-up, after the listen-only tap already sees key-down.
         guard !isAppShortcut(keyCode: keyCode, flags: flags) else { return }
+        guard keyCode != KeyListener.escapeKeyCode else {
+            isEnabled = false
+            return
+        }
         keyUp(keyCode)  // In case a key-up was missed.
         guard !steps.isEmpty else {
             return hold([(melody.nextNote(), velocity: 100)], for: keyCode)
         }
         let step = steps[nextStepIndex]
         nextStepIndex = (nextStepIndex + 1) % steps.count
-        if typingMode.holdsNotesUntilKeyUp {
+        if stepMode.holdsNotesUntilKeyUp {
             hold(step.map { ($0.key, $0.velocity) }, for: keyCode)
         } else {
             playTimed(step)
@@ -264,9 +273,7 @@ public final class AppState {
     }
 
     private func isAppShortcut(keyCode: UInt16, flags: CGEventFlags) -> Bool {
-        KeyboardShortcuts.Name.allAppShortcuts.contains {
-            $0.shortcut?.matches(keyCode: keyCode, flags: flags) == true
-        }
+        KeyboardShortcuts.Name.toggleEnabled.shortcut?.matches(keyCode: keyCode, flags: flags) == true
     }
 
     private func freeModeKeyDown(_ keyCode: UInt16) {

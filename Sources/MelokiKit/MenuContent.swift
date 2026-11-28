@@ -21,8 +21,10 @@ public struct MenuContent: View {
         case .off, .listening:
             EmptyView()
         }
-        Toggle("Free Mode", isOn: $state.isFreeModeOn)
-            .globalKeyboardShortcut(.toggleFreeMode)
+        Picker("Mode", selection: $state.mode) {
+            ForEach(Mode.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.inline)
         Divider()
         SongMenu(state: state)
         SoundMenu(state: state)
@@ -47,10 +49,10 @@ private struct SongMenu: View {
                 Text("Couldn't read this song")
             }
             Divider()
-            Picker("Typing Mode", selection: $state.typingMode) {
-                ForEach(TypingMode.allCases) { Text($0.title).tag($0) }
+            Picker("Each Key Plays", selection: $state.stepMode) {
+                ForEach(StepMode.allCases) { Text($0.title).tag($0) }
             }
-            if state.typingMode == .melody, let song = state.song {
+            if state.stepMode == .melody, let song = state.song {
                 Picker("Track", selection: $state.trackID) {
                     ForEach(song.tracks) { Text("\($0.name) (\($0.notes.count) notes)").tag(Optional($0.id)) }
                 }

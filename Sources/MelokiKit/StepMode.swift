@@ -1,7 +1,7 @@
 import Foundation
 
 /// How key presses step through a song.
-enum TypingMode: String, CaseIterable, Identifiable {
+enum StepMode: String, CaseIterable, Identifiable {
     /// Each key plays the next note or chord of one track.
     case melody
     /// Each key plays everything that starts at the next point in time, across all tracks.
@@ -38,7 +38,7 @@ extension Song {
     /// Notes this close together (in beats) count as one chord.
     static let chordTolerance = 1.0 / 32
 
-    func steps(mode: TypingMode, trackID: Int?) -> [Step] {
+    func steps(mode: StepMode, trackID: Int?) -> [Step] {
         switch mode {
         case .melody:
             let notes = tracks.first { $0.id == trackID }?.notes ?? []
