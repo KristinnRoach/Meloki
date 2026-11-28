@@ -28,6 +28,9 @@ public struct MenuContent: View {
         Divider()
         SongMenu(state: state)
         SoundMenu(state: state)
+        Picker("Volume: \(state.volume)%", selection: $state.volume) {
+            ForEach(AppState.volumeLevels, id: \.self) { Text("\($0)%").tag($0) }
+        }
         Divider()
         SettingsButton()
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }

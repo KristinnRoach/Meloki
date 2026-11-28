@@ -28,6 +28,7 @@ struct AppStateTests {
         #expect(state.mode == .song)
         #expect(state.soundBankName == nil)
         #expect(state.program == 0)
+        #expect(state.volume == 100)
         #expect(state.songName == nil)
         #expect(state.stepMode == .melody)
     }
@@ -38,6 +39,7 @@ struct AppStateTests {
         state.mode = .free
         state.soundBankName = "Piano.sf2"
         state.program = 12
+        state.volume = 40
         state.stepMode = .beat
 
         let restored = makeState()
@@ -45,6 +47,7 @@ struct AppStateTests {
         #expect(restored.mode == .free)
         #expect(restored.soundBankName == "Piano.sf2")
         #expect(restored.program == 12)
+        #expect(restored.volume == 40)
         #expect(restored.stepMode == .beat)
     }
 

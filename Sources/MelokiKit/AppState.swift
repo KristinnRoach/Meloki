@@ -29,6 +29,7 @@ public final class AppState {
         static let mode = "mode"
         static let soundBankName = "soundBankName"
         static let program = "program"
+        static let volume = "volume"
         static let songName = "songName"
         static let stepMode = "stepMode"
         static let trackID = "trackID"
@@ -71,6 +72,16 @@ public final class AppState {
         didSet {
             defaults.set(Int(program), forKey: Key.program)
             loadInstrument()
+        }
+    }
+
+    static let volumeLevels = [100, 80, 60, 40, 20]
+
+    /// In percent, one of `volumeLevels`.
+    var volume: Int {
+        didSet {
+            defaults.set(volume, forKey: Key.volume)
+            synth.volume = Float(volume) / 100
         }
     }
 
@@ -148,6 +159,8 @@ public final class AppState {
         soundBankName = defaults.string(forKey: Key.soundBankName)
         let storedProgram = defaults.integer(forKey: Key.program)
         program = (0...127).contains(storedProgram) ? UInt8(storedProgram) : 0
+        let storedVolume = defaults.integer(forKey: Key.volume)
+        volume = Self.volumeLevels.contains(storedVolume) ? storedVolume : 100
         let storedSongName = defaults.string(forKey: Key.songName)
         songName = storedSongName
         song = Self.song(named: storedSongName, in: songLibrary)
@@ -156,6 +169,7 @@ public final class AppState {
         // The file may have changed since the track was chosen.
         trackID = song?.tracks.contains { $0.id == storedTrackID } == true ? storedTrackID : song?.melodyTrackID
         updateSteps()
+        synth.volume = Float(volume) / 100
         guard isLive else { return }
 
         KeyboardShortcuts.onKeyUp(for: .toggleEnabled) { [weak self] in
