@@ -7,8 +7,11 @@ let package = Package(
     products: [
         .library(name: "MelokiKit", targets: ["MelokiKit"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", from: "3.0.0"),
+    ],
     targets: [
-        .target(name: "MelokiKit"),
+        .target(name: "MelokiKit", dependencies: ["KeyboardShortcuts"]),
         .testTarget(name: "MelokiKitTests", dependencies: ["MelokiKit"]),
     ]
 )

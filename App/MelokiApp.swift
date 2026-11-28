@@ -3,9 +3,13 @@ import SwiftUI
 
 @main
 struct MelokiApp: App {
+    @State private var state = AppState()
+
     var body: some Scene {
-        MenuBarExtra("Meloki", systemImage: "music.note") {
-            MenuContent()
+        MenuBarExtra {
+            MenuContent(state: state)
+        } label: {
+            MenuBarIcon(isEnabled: state.isEnabled)
         }
     }
 }

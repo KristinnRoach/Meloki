@@ -4,9 +4,9 @@ Status overview only: one line per item, no implementation details.
 
 ## Done
 - [x] Scaffold: menu bar app shell, MelokiKit package, build/test/run via `make`
+- [x] On/off: menu toggle + global hotkey (default ⌃⌥M), remembered across launches
 
 ## Next (MVP)
-- [ ] On/off: menu toggle + global hotkey, remembered across launches
 - [ ] Key listening: listen-only event tap + Input Monitoring permission flow
 - [ ] Sound: built-in General MIDI instruments + load `.sf2`, instrument picker
 - [ ] Song: load MIDI file → steps; typing modes to compare: next note/chord (one track), next onset (all tracks), next beat
