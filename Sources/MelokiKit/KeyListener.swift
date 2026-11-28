@@ -5,7 +5,7 @@ import Foundation
 /// Needs the Input Monitoring permission; never blocks or changes events.
 @MainActor
 final class KeyListener {
-    var onKeyDown: (_ keyCode: UInt16) -> Void = { _ in }
+    var onKeyDown: (_ keyCode: UInt16, _ flags: CGEventFlags) -> Void = { _, _ in }
     var onKeyUp: (_ keyCode: UInt16) -> Void = { _ in }
 
     private var tap: CFMachPort?
@@ -47,10 +47,10 @@ final class KeyListener {
         self.tap = nil
     }
 
-    fileprivate func handle(_ type: CGEventType, keyCode: UInt16, isRepeat: Bool) {
+    fileprivate func handle(_ type: CGEventType, keyCode: UInt16, flags: CGEventFlags, isRepeat: Bool) {
         switch type {
         case .keyDown where !isRepeat:
-            onKeyDown(keyCode)
+            onKeyDown(keyCode, flags)
         case .keyUp:
             onKeyUp(keyCode)
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
@@ -68,8 +68,9 @@ private func eventTapCallback(
     if let userInfo {
         let listener = Unmanaged<KeyListener>.fromOpaque(userInfo).takeUnretainedValue()
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
+        let flags = event.flags
         let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-        MainActor.assumeIsolated { listener.handle(type, keyCode: keyCode, isRepeat: isRepeat) }
+        MainActor.assumeIsolated { listener.handle(type, keyCode: keyCode, flags: flags, isRepeat: isRepeat) }
     }
     return Unmanaged.passUnretained(event)
 }

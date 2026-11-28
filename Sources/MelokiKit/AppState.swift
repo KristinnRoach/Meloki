@@ -6,6 +6,21 @@ import UniformTypeIdentifiers
 extension KeyboardShortcuts.Name {
     static let toggleEnabled = Self("toggleEnabled", initial: .init(.m, modifiers: [.control, .option]))
     static let toggleFreeMode = Self("toggleFreeMode", initial: .init(.p, modifiers: [.control, .option]))
+
+    static let allAppShortcuts: [Self] = [.toggleEnabled, .toggleFreeMode]
+}
+
+extension KeyboardShortcuts.Shortcut {
+    /// Matches a raw key-down event from `CGEventTap`, ignoring hardware, Caps Lock, numpad and Fn flags
+    /// to line up with how `KeyboardShortcuts` registers Carbon hotkeys.
+    func matches(keyCode: UInt16, flags: CGEventFlags) -> Bool {
+        var pressedModifiers: NSEvent.ModifierFlags = []
+        if flags.contains(.maskControl) { pressedModifiers.insert(.control) }
+        if flags.contains(.maskAlternate) { pressedModifiers.insert(.option) }
+        if flags.contains(.maskShift) { pressedModifiers.insert(.shift) }
+        if flags.contains(.maskCommand) { pressedModifiers.insert(.command) }
+        return carbonKeyCode == Int(keyCode) && modifiers == pressedModifiers
+    }
 }
 
 /// App-wide state shared by the menu, the key listener and the synth.
@@ -150,7 +165,7 @@ public final class AppState {
         KeyboardShortcuts.onKeyUp(for: .toggleFreeMode) { [weak self] in
             self?.isFreeModeOn.toggle()
         }
-        keyListener.onKeyDown = { [weak self] in self?.keyDown($0) }
+        keyListener.onKeyDown = { [weak self] in self?.keyDown($0, flags: $1) }
         keyListener.onKeyUp = { [weak self] in self?.keyUp($0) }
 
         let panel = FreeModePanel(content: FreeModeIndicator { [weak self] in self?.piano.octave ?? 0 })
@@ -230,9 +245,11 @@ public final class AppState {
         nextStepIndex = 0
     }
 
-    private func keyDown(_ keyCode: UInt16) {
+    private func keyDown(_ keyCode: UInt16, flags: CGEventFlags) {
         // In free mode the panel has focus and handles keys itself.
         guard !isFreeModeOn else { return }
+        // Global hotkeys fire on key-up, after the listen-only tap already sees key-down.
+        guard !isAppShortcut(keyCode: keyCode, flags: flags) else { return }
         keyUp(keyCode)  // In case a key-up was missed.
         guard !steps.isEmpty else {
             return hold([(melody.nextNote(), velocity: 100)], for: keyCode)
@@ -243,6 +260,12 @@ public final class AppState {
             hold(step.map { ($0.key, $0.velocity) }, for: keyCode)
         } else {
             playTimed(step)
+        }
+    }
+
+    private func isAppShortcut(keyCode: UInt16, flags: CGEventFlags) -> Bool {
+        KeyboardShortcuts.Name.allAppShortcuts.contains {
+            $0.shortcut?.matches(keyCode: keyCode, flags: flags) == true
         }
     }
 
