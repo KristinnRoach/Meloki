@@ -15,6 +15,9 @@ public final class AppState {
         static let isEnabled = "isEnabled"
         static let soundBankName = "soundBankName"
         static let program = "program"
+        static let songName = "songName"
+        static let typingMode = "typingMode"
+        static let trackID = "trackID"
     }
 
     /// Master switch: when off, key presses play nothing.
@@ -56,7 +59,36 @@ public final class AppState {
     /// The chosen sound bank lacks the chosen program, so the built-in sound plays instead.
     private(set) var isUsingBuiltInFallback = false
 
+    /// A file in the songs library, or nil to play a random melody.
+    var songName: String? {
+        didSet {
+            defaults.set(songName, forKey: Key.songName)
+            song = Self.song(named: songName, in: songLibrary)
+            trackID = song?.melodyTrackID
+        }
+    }
+
+    var typingMode: TypingMode {
+        didSet {
+            defaults.set(typingMode.rawValue, forKey: Key.typingMode)
+            updateSteps()
+        }
+    }
+
+    /// The song track played in `.melody` mode.
+    var trackID: Int? {
+        didSet {
+            defaults.set(trackID, forKey: Key.trackID)
+            updateSteps()
+        }
+    }
+
+    /// Nil when no song is chosen or its file can't be read.
+    private(set) var song: Song?
+    private(set) var songNames: [String]
+
     @ObservationIgnored let soundLibrary: FileLibrary
+    @ObservationIgnored let songLibrary: FileLibrary
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let isLive: Bool
     @ObservationIgnored private let keyListener = KeyListener()
@@ -65,6 +97,8 @@ public final class AppState {
     /// Notes started by each key that is still held down, stopped when it is released.
     @ObservationIgnored private var heldNotes: [UInt16: [UInt8]] = [:]
     @ObservationIgnored private var melody = RandomMelody()
+    @ObservationIgnored private var steps: [Step] = []
+    @ObservationIgnored private var nextStepIndex = 0
 
     /// - Parameter isLive: false in tests, to skip global hotkeys, key listening and audio.
     public init(
@@ -78,11 +112,22 @@ public final class AppState {
             directory: libraryDirectory.appending(path: "Sounds"),
             fileTypes: [UTType(filenameExtension: "sf2"), UTType(filenameExtension: "dls")].compactMap(\.self)
         )
+        let songLibrary = FileLibrary(directory: libraryDirectory.appending(path: "Songs"), fileTypes: [.midi])
+        self.songLibrary = songLibrary
         soundBankNames = soundLibrary.fileNames()
+        songNames = songLibrary.fileNames()
         isEnabled = defaults.object(forKey: Key.isEnabled) as? Bool ?? true
         soundBankName = defaults.string(forKey: Key.soundBankName)
         let storedProgram = defaults.integer(forKey: Key.program)
         program = (0...127).contains(storedProgram) ? UInt8(storedProgram) : 0
+        let storedSongName = defaults.string(forKey: Key.songName)
+        songName = storedSongName
+        song = Self.song(named: storedSongName, in: songLibrary)
+        typingMode = defaults.string(forKey: Key.typingMode).flatMap(TypingMode.init) ?? .melody
+        let storedTrackID = defaults.object(forKey: Key.trackID) as? Int
+        // The file may have changed since the track was chosen.
+        trackID = song?.tracks.contains { $0.id == storedTrackID } == true ? storedTrackID : song?.melodyTrackID
+        updateSteps()
         guard isLive else { return }
 
         KeyboardShortcuts.onKeyUp(for: .toggleEnabled) { [weak self] in
@@ -103,6 +148,16 @@ public final class AppState {
         let added = soundLibrary.addFromOpenPanel()
         soundBankNames = soundLibrary.fileNames()
         if let first = added.first { soundBankName = first }
+    }
+
+    func addSongs() {
+        let added = songLibrary.addFromOpenPanel()
+        songNames = songLibrary.fileNames()
+        if let first = added.first { songName = first }
+    }
+
+    func restartSong() {
+        nextStepIndex = 0
     }
 
     /// Listens while enabled. Without permission, asks for it and waits until it is granted.
@@ -142,10 +197,38 @@ public final class AppState {
         }
     }
 
+    private static func song(named fileName: String?, in library: FileLibrary) -> Song? {
+        fileName.flatMap { try? Song(midiFile: library.url(for: $0)) }
+    }
+
+    private func updateSteps() {
+        steps = song?.steps(mode: typingMode, trackID: trackID) ?? []
+        nextStepIndex = 0
+    }
+
     private func keyDown(_ keyCode: UInt16) {
-        let notes = [melody.nextNote()]
-        notes.forEach { synth.noteOn($0) }
-        heldNotes[keyCode] = notes
+        keyUp(keyCode)  // In case a key-up was missed.
+        guard !steps.isEmpty else {
+            return hold([StepNote(key: melody.nextNote(), velocity: 100, delay: 0, duration: 0)], for: keyCode)
+        }
+        let step = steps[nextStepIndex]
+        nextStepIndex = (nextStepIndex + 1) % steps.count
+        if typingMode.holdsNotesUntilKeyUp {
+            hold(step, for: keyCode)
+        } else {
+            playTimed(step)
+        }
+    }
+
+    private func hold(_ step: Step, for keyCode: UInt16) {
+        step.forEach { synth.noteOn($0.key, velocity: $0.velocity) }
+        heldNotes[keyCode] = step.map(\.key)
+    }
+
+    private func playTimed(_ step: Step) {
+        for note in step {
+            synth.play(note.key, velocity: note.velocity, after: note.delay, for: note.duration)
+        }
     }
 
     private func keyUp(_ keyCode: UInt16) {

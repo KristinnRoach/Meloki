@@ -22,10 +22,46 @@ public struct MenuContent: View {
             EmptyView()
         }
         Divider()
+        SongMenu(state: state)
         SoundMenu(state: state)
         Divider()
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
+    }
+}
+
+private struct SongMenu: View {
+    @Bindable var state: AppState
+
+    var body: some View {
+        Menu("Song: \(state.songName.map(Self.title) ?? "Random Melody")") {
+            Picker("Song", selection: $state.songName) {
+                Text("Random Melody").tag(String?.none)
+                ForEach(state.songNames, id: \.self) { Text(Self.title($0)).tag(Optional($0)) }
+            }
+            .pickerStyle(.inline)
+            if state.songName != nil && state.song == nil {
+                Text("Couldn't read this song")
+            }
+            Divider()
+            Picker("Typing Mode", selection: $state.typingMode) {
+                ForEach(TypingMode.allCases) { Text($0.title).tag($0) }
+            }
+            if state.typingMode == .melody, let song = state.song {
+                Picker("Track", selection: $state.trackID) {
+                    ForEach(song.tracks) { Text("\($0.name) (\($0.notes.count) notes)").tag(Optional($0.id)) }
+                }
+            }
+            Button("Restart Song") { state.restartSong() }
+                .disabled(state.song == nil)
+            Divider()
+            Button("Add MIDI Files…") { state.addSongs() }
+            Button("Show Songs Folder") { state.songLibrary.showInFinder() }
+        }
+    }
+
+    private static func title(_ fileName: String) -> String {
+        URL(filePath: fileName).deletingPathExtension().lastPathComponent
     }
 }
 

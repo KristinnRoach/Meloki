@@ -14,6 +14,11 @@ final class Synth {
     /// How many callers hold each note: it starts with the first and stops with the last,
     /// so releasing one of two keys that play the same note doesn't cut it off.
     private var holdCounts: [UInt8: Int] = [:]
+    /// The latest timed note on each pitch; only it may end that pitch.
+    private var timedNoteIDs: [UInt8: Int] = [:]
+    private var nextTimedNoteID = 0
+    /// Changes on `stop()`, so timed notes scheduled before it never sound.
+    private var session = 0
 
     init() {
         engine.attach(sampler)
@@ -31,17 +36,7 @@ final class Synth {
 
     func noteOn(_ note: UInt8, velocity: UInt8 = 100) {
         holdCounts[note, default: 0] += 1
-        guard holdCounts[note] == 1 else { return }
-        // Started lazily: the engine also stops by itself when the output device changes.
-        if !engine.isRunning {
-            do {
-                try engine.start()
-            } catch {
-                log.error("Audio engine failed to start: \(error)")
-                return
-            }
-        }
-        sampler.startNote(note, withVelocity: velocity, onChannel: 0)
+        if holdCounts[note] == 1 { start(note, velocity: velocity) }
     }
 
     func noteOff(_ note: UInt8) {
@@ -54,10 +49,45 @@ final class Synth {
         }
     }
 
+    /// Plays a note for a fixed time. A newer timed note on the same pitch restarts it
+    /// and takes it over, so the older note's end doesn't cut the newer one short.
+    func play(_ note: UInt8, velocity: UInt8, after delay: TimeInterval, for duration: TimeInterval) {
+        let session = session
+        Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard session == self.session else { return }
+            nextTimedNoteID += 1
+            let id = nextTimedNoteID
+            if timedNoteIDs[note] != nil { sampler.stopNote(note, onChannel: 0) }
+            timedNoteIDs[note] = id
+            start(note, velocity: velocity)
+
+            try? await Task.sleep(for: .seconds(duration))
+            guard session == self.session, timedNoteIDs[note] == id else { return }
+            timedNoteIDs[note] = nil
+            sampler.stopNote(note, onChannel: 0)
+        }
+    }
+
     /// Silences everything and releases the audio hardware while Meloki is off.
     func stop() {
+        session += 1
         holdCounts.removeAll()
+        timedNoteIDs.removeAll()
         engine.pause()
         engine.reset()
+    }
+
+    private func start(_ note: UInt8, velocity: UInt8) {
+        // Started lazily: the engine also stops by itself when the output device changes.
+        if !engine.isRunning {
+            do {
+                try engine.start()
+            } catch {
+                log.error("Audio engine failed to start: \(error)")
+                return
+            }
+        }
+        sampler.startNote(note, withVelocity: velocity, onChannel: 0)
     }
 }
