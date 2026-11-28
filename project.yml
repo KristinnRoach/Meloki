@@ -1,0 +1,30 @@
+# XcodeGen spec for the thin .app wrapper. Meloki.xcodeproj is generated (gitignored); never edit it.
+name: Meloki
+options:
+  deploymentTarget:
+    macOS: "26.0"
+packages:
+  MelokiKit:
+    path: .
+targets:
+  Meloki:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: MelokiKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.meloki.Meloki
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES # menu bar only, no Dock icon
+        INFOPLIST_KEY_CFBundleDisplayName: Meloki
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Local Code Signing # self-signed; stable identity keeps permissions across rebuilds
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: App/Meloki.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_DEBUG_DYLIB: NO # Previews-only dylib fails library validation with the self-signed cert (no Team ID)
