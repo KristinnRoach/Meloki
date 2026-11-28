@@ -25,7 +25,7 @@ struct AppStateTests {
     @Test func defaultSettings() {
         let state = makeState()
         #expect(state.isEnabled)
-        #expect(state.mode == .song)
+        #expect(state.mode == .generative)
         #expect(state.soundBankName == nil)
         #expect(state.program == 0)
         #expect(state.volume == 100)

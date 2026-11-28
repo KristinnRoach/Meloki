@@ -42,9 +42,9 @@ private struct SongMenu: View {
     @Bindable var state: AppState
 
     var body: some View {
-        Menu("Song: \(state.songName.map(Self.title) ?? "Random Melody")") {
+        Menu("Song: \(state.songName.map(Self.title) ?? "None")") {
             Picker("Song", selection: $state.songName) {
-                Text("Random Melody").tag(String?.none)
+                Text("None").tag(String?.none)
                 ForEach(state.songNames, id: \.self) { Text(Self.title($0)).tag(Optional($0)) }
             }
             .pickerStyle(.inline)

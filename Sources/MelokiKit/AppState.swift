@@ -90,7 +90,7 @@ public final class AppState {
     /// The chosen sound bank lacks the chosen program, so the built-in sound plays instead.
     private(set) var isUsingBuiltInFallback = false
 
-    /// A file in the songs library, or nil to play a random melody.
+    /// A file in the songs library, or nil when none is chosen (song mode is silent then).
     var songName: String? {
         didSet {
             defaults.set(songName, forKey: Key.songName)
@@ -150,11 +150,12 @@ public final class AppState {
         self.songLibrary = songLibrary
         soundBankNames = soundLibrary.fileNames()
         songNames = songLibrary.fileNames()
-        let mode = defaults.string(forKey: Key.mode).flatMap(Mode.init) ?? .song
+        // Generative by default: it plays something before any song is imported.
+        let mode = defaults.string(forKey: Key.mode).flatMap(Mode.init) ?? .generative
         self.mode = mode
-        let isEnabled = mode == .song && defaults.object(forKey: Key.isEnabled) as? Bool ?? true
+        let isEnabled = mode != .free && defaults.object(forKey: Key.isEnabled) as? Bool ?? true
         self.isEnabled = isEnabled
-        // Saves the forced off in free mode, so switching to song mode later doesn't restore an old on.
+        // Saves the forced off in free mode, so switching to another mode later doesn't restore an old on.
         defaults.set(isEnabled, forKey: Key.isEnabled)
         soundBankName = defaults.string(forKey: Key.soundBankName)
         let storedProgram = defaults.integer(forKey: Key.program)
@@ -219,11 +220,11 @@ public final class AppState {
         }
     }
 
-    /// Listens while song mode is on. Without permission, asks for it and waits until it is granted.
+    /// Listens while song or generative mode is on. Without permission, asks for it and waits until it is granted.
     func updateKeyListening() {
         guard isLive else { return }
         startListeningTask?.cancel()
-        guard isEnabled && mode == .song else {
+        guard isEnabled && mode != .free else {
             keyListener.stop()
             listeningStatus = .off
             return
@@ -274,9 +275,18 @@ public final class AppState {
             return
         }
         keyUp(keyCode)  // In case a key-up was missed.
-        guard !steps.isEmpty else {
-            return hold([(melody.nextNote(), velocity: 100)], for: keyCode)
+        switch mode {
+        case .song:
+            playNextStep(for: keyCode)
+        case .generative:
+            hold([(melody.nextNote(), velocity: 100)], for: keyCode)
+        case .free:
+            break  // The free mode panel handles keys itself.
         }
+    }
+
+    private func playNextStep(for keyCode: UInt16) {
+        guard !steps.isEmpty else { return }
         let step = steps[nextStepIndex]
         nextStepIndex = (nextStepIndex + 1) % steps.count
         if stepMode.holdsNotesUntilKeyUp {
