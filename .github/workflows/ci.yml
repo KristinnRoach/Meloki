@@ -11,3 +11,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: swift test
+      - run: brew install xcodegen
+      - run: make build XCODEBUILD_FLAGS=CODE_SIGNING_ALLOWED=NO

@@ -4,10 +4,11 @@ Plain-English definitions for key terms in this project. Use these exact words i
 
 - **Enabled**: whether the current mode is on. One toggle, one hotkey, and Esc turns it off.
   - *Avoid*: a separate on/off per mode
-- **Mode**: what key presses do while enabled: song mode or free mode. Only these two are called "modes".
+- **Mode**: what key presses do while enabled: song, generative or free mode. Only these are called "modes".
   - *Not to confuse with*: step mode, which is a song mode option
-- **Song mode**: typing in any app plays the next step of the chosen song, or a random melody when no song is chosen.
+- **Song mode**: typing in any app plays the next step of the chosen song. Silent until a song is chosen.
   - *Not to confuse with*: the song itself (the MIDI file)
+- **Generative mode**: typing in any app plays notes Meloki makes up (for now, a random melody). The default mode.
 - **Free mode**: a small panel takes keyboard focus and the letter keys play a piano. Always starts off at launch.
 - **Step**: the notes one key press plays in song mode.
 - **Step mode**: how a song is split into steps: one track, all tracks, or one beat at a time (UI: "Each Key Plays").

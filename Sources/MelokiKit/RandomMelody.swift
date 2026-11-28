@@ -1,4 +1,4 @@
-/// Played when no song is loaded: a random walk over two octaves of the C major pentatonic scale,
+/// Generative mode's melody: a random walk over two octaves of the C major pentatonic scale,
 /// which sounds pleasant in any order.
 struct RandomMelody {
     static let scale: [UInt8] = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81]

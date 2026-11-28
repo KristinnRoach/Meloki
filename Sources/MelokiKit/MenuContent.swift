@@ -28,6 +28,9 @@ public struct MenuContent: View {
         Divider()
         SongMenu(state: state)
         SoundMenu(state: state)
+        Picker("Volume: \(state.volume)%", selection: $state.volume) {
+            ForEach(AppState.volumeLevels, id: \.self) { Text("\($0)%").tag($0) }
+        }
         Divider()
         SettingsButton()
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }
@@ -39,9 +42,9 @@ private struct SongMenu: View {
     @Bindable var state: AppState
 
     var body: some View {
-        Menu("Song: \(state.songName.map(Self.title) ?? "Random Melody")") {
+        Menu("Song: \(state.songName.map(Self.title) ?? "None")") {
             Picker("Song", selection: $state.songName) {
-                Text("Random Melody").tag(String?.none)
+                Text("None").tag(String?.none)
                 ForEach(state.songNames, id: \.self) { Text(Self.title($0)).tag(Optional($0)) }
             }
             .pickerStyle(.inline)

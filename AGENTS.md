@@ -1,6 +1,6 @@
 # Meloki
 
-macOS menu bar app with two modes: song mode plays the next part of a chosen MIDI song on each key press in any app; free mode turns the keyboard into a piano. Swift 6, SwiftUI, macOS 26+.
+macOS menu bar app with three modes: song mode plays the next part of a chosen MIDI song on each key press in any app; generative mode plays a made-up melody the same way; free mode turns the keyboard into a piano. Swift 6, SwiftUI, macOS 26+.
 
 ## Commands
 - `make test`: `swift test` on MelokiKit (fast; use it to check logic changes)

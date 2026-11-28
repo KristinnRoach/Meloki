@@ -25,6 +25,12 @@ final class Synth {
         engine.connect(sampler, to: engine.mainMixerNode, format: nil)
     }
 
+    /// 0 is silent, 1 is full volume.
+    var volume: Float {
+        get { engine.mainMixerNode.outputVolume }
+        set { engine.mainMixerNode.outputVolume = newValue }
+    }
+
     func loadInstrument(soundBank: URL, program: UInt8) throws {
         try sampler.loadSoundBankInstrument(
             at: soundBank,
