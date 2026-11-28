@@ -3,21 +3,14 @@
 Status overview only: one line per item, no implementation details.
 
 ## Done
-- [x] Scaffold: menu bar app shell, MelokiKit package, build/test/run via `make`
-- [x] On/off: menu toggle + global hotkey (default ⌃⌥M), Esc turns off, remembered across launches
-- [x] Modes: song or free, last one remembered; free mode starts off at launch
-- [x] Key listening: listen-only event tap + Input Monitoring permission flow
-- [x] Sound: built-in General MIDI instruments + load `.sf2`, instrument picker
-- [x] Song: load MIDI file → steps; step modes to compare: next note/chord (one track), next onset (all tracks), next beat
-- [x] Free mode: minimal indicator that takes focus; keys play notes (piano layout on letter rows, Z/X octave)
-- [x] Settings window: hotkey and launch at login
-- [x] GitHub: public repo, CI, README
+- [x] MVP: song mode, free mode, built-in sounds and SoundFonts, settings, public repo with CI
 
 ## Next
-- [ ] Try the MVP live: permission prompt, step modes, mode switching, free mode focus, settings window
+- [ ] Custom key maps for free mode
+- [ ] Song mode: try improvements and pick a default step mode
+- [ ] Generative mode
+- [ ] More modes, if any prove worth adding
 
 ## Later
-- [ ] Pick default step mode after user testing
-- [ ] Share with friends (zip build; notarize if worth $99/yr)
+- [ ] Signed and notarized download outside the App Store
 - [ ] Mac App Store release (Apple Distribution signing, final bundle ID)
-
