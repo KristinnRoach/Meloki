@@ -3,10 +3,7 @@
 macOS menu bar app with three modes: song mode plays the next part of a chosen MIDI song on each key press in any app; generative mode plays a made-up melody the same way; free mode turns the keyboard into a piano. Swift 6, SwiftUI, macOS 26+.
 
 ## Commands
-- `make test`: `swift test` on MelokiKit (fast; use it to check logic changes)
-- `make build`: regenerate the Xcode project with XcodeGen, then build the app
-- `make run`: build, quit any running instance, launch
-- `make clean`: delete build output and the generated project
+- Commands and requirements: `docs/development.md` (`make test` for logic changes).
 
 ## Layout
 - `Sources/MelokiKit/`: all app code (a Swift package; VS Code's Swift extension reads `Package.swift` directly)
@@ -21,12 +18,14 @@ macOS menu bar app with three modes: song mode plays the next part of a chosen M
 - Signing: self-signed `Local Code Signing` cert, manual style. A stable identity keeps the Input Monitoring grant across rebuilds. `ENABLE_DEBUG_DYLIB: NO` is required with this cert (the app crashes at launch otherwise).
 - Add dependencies only when a feature needs them; prefer Apple frameworks (AVFoundation, AudioToolbox).
 - `IDERunDestination: Supported platforms ... is empty` from xcodebuild is harmless noise.
+- `make test` can't check focus, activation or menu bar behavior; ask the user to try those changes live before the final commit.
 - Tests: build `AppState` with `isLive: false`, its own `UserDefaults` suite and a temp `libraryDirectory`; mark suites that touch defaults `.serialized`.
 
 ## Decisions
 - One "Enabled" toggle, hotkey and Esc turn the current mode on or off. The mode is remembered, but free mode starts off at launch because it takes keyboard focus.
 - Imported songs and sounds are copied into the app's Application Support folder, so no security-scoped bookmarks are needed.
 - All three step modes stay until user testing picks a default.
+- Not released yet: no migration code for old saved settings; renaming or changing them is fine. Remove this line at the first release.
 
 ## Workflow
 - Substantial changes: a branch, one commit per step, a PR, squash merge. Typo and small doc fixes can go straight to `main`.
