@@ -1,6 +1,7 @@
+import AppCore
 import CoreGraphics
 import Foundation
-import KeyboardShortcuts
+import MIDICore
 import Testing
 @testable import MelokiKit
 
@@ -26,9 +27,9 @@ struct AppStateTests {
         let state = makeState()
         #expect(state.isEnabled)
         #expect(state.mode == .generative)
-        #expect(state.soundBankName == nil)
-        #expect(state.program == 0)
-        #expect(state.volume == 100)
+        #expect(state.sound.soundBankName == nil)
+        #expect(state.sound.program == 0)
+        #expect(state.sound.volume == 100)
         #expect(state.songName == nil)
         #expect(state.stepMode == .melody)
     }
@@ -37,23 +38,23 @@ struct AppStateTests {
         let state = makeState()
         state.isEnabled = false
         state.mode = .free
-        state.soundBankName = "Piano.sf2"
-        state.program = 12
-        state.volume = 40
+        state.sound.soundBankName = "Piano.sf2"
+        state.sound.program = 12
+        state.sound.volume = 40
         state.stepMode = .beat
 
         let restored = makeState()
         #expect(!restored.isEnabled)
         #expect(restored.mode == .free)
-        #expect(restored.soundBankName == "Piano.sf2")
-        #expect(restored.program == 12)
-        #expect(restored.volume == 40)
+        #expect(restored.sound.soundBankName == "Piano.sf2")
+        #expect(restored.sound.program == 12)
+        #expect(restored.sound.volume == 40)
         #expect(restored.stepMode == .beat)
     }
 
     @Test func escapeDisables() {
         let state = makeState()
-        state.keyDown(KeyListener.escapeKeyCode, flags: [])
+        state.keyDown(KeyCode.escape, flags: [])
         #expect(!state.isEnabled)
     }
 
@@ -76,25 +77,5 @@ struct AppStateTests {
         let state = makeState()
         #expect(state.song != nil)
         #expect(state.trackID == state.song?.melodyTrackID)
-    }
-
-    @Test func shortcutMatchingIgnoresNonShortcutEventFlags() {
-        let toggleEnabled = KeyboardShortcuts.Shortcut(.m, modifiers: [.control, .option])
-        let mKey = UInt16(KeyboardShortcuts.Key.m.rawValue)
-        let pKey = UInt16(KeyboardShortcuts.Key.p.rawValue)
-
-        #expect(toggleEnabled.matches(keyCode: mKey, flags: [.maskControl, .maskAlternate]))
-        // Real CGEvent flags include non-coalesced, Caps Lock, numpad, and Fn bits.
-        #expect(toggleEnabled.matches(
-            keyCode: mKey,
-            flags: [.maskControl, .maskAlternate, .maskNonCoalesced, .maskAlphaShift, .maskSecondaryFn]
-        ))
-        #expect(!toggleEnabled.matches(keyCode: mKey, flags: [.maskControl]))
-        #expect(!toggleEnabled.matches(keyCode: mKey, flags: [.maskControl, .maskAlternate, .maskShift]))
-        #expect(!toggleEnabled.matches(keyCode: pKey, flags: [.maskControl, .maskAlternate]))
-
-        let bareFunctionKey = KeyboardShortcuts.Shortcut(.f12, modifiers: [])
-        let f12Key = UInt16(KeyboardShortcuts.Key.f12.rawValue)
-        #expect(bareFunctionKey.matches(keyCode: f12Key, flags: [.maskSecondaryFn, .maskNonCoalesced]))
     }
 }

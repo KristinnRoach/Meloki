@@ -1,5 +1,5 @@
+import SoundCore
 import Testing
-@testable import MelokiKit
 
 struct GeneralMIDITests {
     @Test func coversAllPrograms() {

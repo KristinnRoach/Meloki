@@ -1,23 +1,29 @@
+import AppKit
 import CoreGraphics
 import Foundation
 
 /// Observes key presses in all apps via a listen-only event tap.
 /// Needs the Input Monitoring permission; never blocks or changes events.
 @MainActor
-final class KeyListener {
-    static let escapeKeyCode: UInt16 = 53
-
-    var onKeyDown: (_ keyCode: UInt16, _ flags: CGEventFlags) -> Void = { _, _ in }
-    var onKeyUp: (_ keyCode: UInt16) -> Void = { _ in }
+public final class KeyListener {
+    public var onKeyDown: (_ keyCode: UInt16, _ flags: CGEventFlags) -> Void = { _, _ in }
+    public var onKeyUp: (_ keyCode: UInt16) -> Void = { _ in }
 
     private var tap: CFMachPort?
 
-    static var hasPermission: Bool { CGPreflightListenEventAccess() }
+    public static var hasPermission: Bool { CGPreflightListenEventAccess() }
 
     /// Shows the system permission prompt (only once per app; later calls do nothing).
-    static func requestPermission() {
+    public static func requestPermission() {
         CGRequestListenEventAccess()
     }
+
+    public static func openPermissionSettings() {
+        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!
+        NSWorkspace.shared.open(url)
+    }
+
+    public init() {}
 
     isolated deinit {
         stop()
@@ -25,7 +31,7 @@ final class KeyListener {
 
     /// Returns false when the tap can't be created, usually because permission is missing.
     @discardableResult
-    func start() -> Bool {
+    public func start() -> Bool {
         guard tap == nil else { return true }
         let keyEvents = CGEventMask(1 << CGEventType.keyDown.rawValue | 1 << CGEventType.keyUp.rawValue)
         guard let tap = CGEvent.tapCreate(
@@ -43,7 +49,7 @@ final class KeyListener {
     }
 
     /// Invalidating the tap also removes its run loop source.
-    func stop() {
+    public func stop() {
         guard let tap else { return }
         CFMachPortInvalidate(tap)
         self.tap = nil

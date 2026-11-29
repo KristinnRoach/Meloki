@@ -3,33 +3,51 @@ import Foundation
 
 /// The notes of a MIDI file, per track.
 /// Drum notes (MIDI channel 10) are left out: they don't fit melodic instruments.
-struct Song: Equatable {
-    struct Note: Equatable {
-        var key: UInt8
-        var velocity: UInt8
+public struct Song: Equatable, Sendable {
+    public struct Note: Equatable, Sendable {
+        public var key: UInt8
+        public var velocity: UInt8
         /// Position in beats (quarter notes).
-        var beat: Double
-        var time: TimeInterval
-        var duration: TimeInterval
+        public var beat: Double
+        public var time: TimeInterval
+        public var duration: TimeInterval
+
+        public init(key: UInt8, velocity: UInt8, beat: Double, time: TimeInterval, duration: TimeInterval) {
+            self.key = key
+            self.velocity = velocity
+            self.beat = beat
+            self.time = time
+            self.duration = duration
+        }
     }
 
-    struct Track: Identifiable, Equatable {
-        let id: Int
-        var name: String
-        var notes: [Note]
+    public struct Track: Identifiable, Equatable, Sendable {
+        public let id: Int
+        public var name: String
+        public var notes: [Note]
+
+        public init(id: Int, name: String, notes: [Note]) {
+            self.id = id
+            self.name = name
+            self.notes = notes
+        }
     }
 
     /// Only tracks that have notes.
-    var tracks: [Track]
+    public var tracks: [Track]
+
+    public init(tracks: [Track]) {
+        self.tracks = tracks
+    }
 
     /// The track most likely to carry the melody: the one with the highest average pitch.
-    var melodyTrackID: Int? {
+    public var melodyTrackID: Int? {
         tracks.max { $0.averageKey < $1.averageKey }?.id
     }
 }
 
 extension Song.Track {
-    var averageKey: Double {
+    public var averageKey: Double {
         Double(notes.reduce(0) { $0 + Int($1.key) }) / Double(max(notes.count, 1))
     }
 }
@@ -38,7 +56,7 @@ extension Song {
     private static let drumChannel: UInt8 = 9
     private static let trackNameMetaEvent: UInt8 = 0x03
 
-    init(midiFile url: URL) throws {
+    public init(midiFile url: URL) throws {
         var sequence: MusicSequence?
         try check(NewMusicSequence(&sequence))
         guard let sequence else { throw MIDIFileError.unreadable }
@@ -116,7 +134,7 @@ extension Song {
     }
 }
 
-enum MIDIFileError: Error {
+public enum MIDIFileError: Error, Sendable {
     case unreadable
 }
 

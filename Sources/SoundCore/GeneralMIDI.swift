@@ -1,16 +1,16 @@
 /// Instrument names of the General MIDI standard, which the built-in sound bank (and most .sf2 files) follow.
 /// Grouped in families of 8 consecutive programs.
-enum GeneralMIDI {
-    struct Family: Identifiable {
-        let name: String
-        let firstProgram: UInt8
-        let instrumentNames: [String]
+public enum GeneralMIDI {
+    public struct Family: Identifiable, Sendable {
+        public let name: String
+        public let firstProgram: UInt8
+        public let instrumentNames: [String]
 
-        var id: UInt8 { firstProgram }
-        var programs: [UInt8] { (0..<UInt8(instrumentNames.count)).map { firstProgram + $0 } }
+        public var id: UInt8 { firstProgram }
+        public var programs: [UInt8] { (0..<UInt8(instrumentNames.count)).map { firstProgram + $0 } }
     }
 
-    static let families: [Family] = [
+    public static let families: [Family] = [
         ("Piano", ["Acoustic Grand Piano", "Bright Acoustic Piano", "Electric Grand Piano", "Honky-tonk Piano", "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clavinet"]),
         ("Chromatic Percussion", ["Celesta", "Glockenspiel", "Music Box", "Vibraphone", "Marimba", "Xylophone", "Tubular Bells", "Dulcimer"]),
         ("Organ", ["Drawbar Organ", "Percussive Organ", "Rock Organ", "Church Organ", "Reed Organ", "Accordion", "Harmonica", "Tango Accordion"]),
@@ -31,7 +31,7 @@ enum GeneralMIDI {
         Family(name: family.0, firstProgram: UInt8(index * 8), instrumentNames: family.1)
     }
 
-    static func instrumentName(program: UInt8) -> String {
+    public static func instrumentName(program: UInt8) -> String {
         let family = families[Int(program) / 8]
         return family.instrumentNames[Int(program - family.firstProgram)]
     }

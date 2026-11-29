@@ -1,31 +1,31 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// A folder of user-imported files (sounds or songs).
+/// A folder of user-imported files.
 /// Files are copied in, so they keep working if the original moves (and the sandbox needs no bookmarks).
-struct FileLibrary {
-    let directory: URL
-    let fileTypes: [UTType]
+public struct FileLibrary: Sendable {
+    public let directory: URL
+    public let fileTypes: [UTType]
 
-    init(directory: URL, fileTypes: [UTType]) {
+    public init(directory: URL, fileTypes: [UTType]) {
         self.directory = directory
         self.fileTypes = fileTypes
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
     /// File names, sorted for display.
-    func fileNames() -> [String] {
+    public func fileNames() -> [String] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         return names.filter { !$0.hasPrefix(".") }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    func url(for fileName: String) -> URL {
+    public func url(for fileName: String) -> URL {
         directory.appending(path: fileName)
     }
 
     /// Copies a file in, replacing any file with the same name. Returns the copy's name.
     @discardableResult
-    func add(_ source: URL) throws -> String {
+    public func add(_ source: URL) throws -> String {
         let destination = url(for: source.lastPathComponent)
         if source.standardizedFileURL != destination.standardizedFileURL {
             // Copy next to the destination first, so a failed copy never loses the existing file.
@@ -38,7 +38,7 @@ struct FileLibrary {
 
     /// Lets the user pick files to add. Returns the names of the added files.
     @MainActor
-    func addFromOpenPanel() -> [String] {
+    public func addFromOpenPanel() -> [String] {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = fileTypes
         panel.allowsMultipleSelection = true
@@ -48,7 +48,7 @@ struct FileLibrary {
     }
 
     @MainActor
-    func showInFinder() {
+    public func showInFinder() {
         NSWorkspace.shared.open(directory)
     }
 }

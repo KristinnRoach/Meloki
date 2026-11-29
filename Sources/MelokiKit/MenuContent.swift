@@ -1,5 +1,8 @@
+import AppCore
 import AppKit
 import KeyboardShortcuts
+import KeyListenerCore
+import SoundCore
 import SwiftUI
 
 /// Contents of the menu bar dropdown.
@@ -13,26 +16,17 @@ public struct MenuContent: View {
     public var body: some View {
         Toggle("Enabled", isOn: $state.isEnabled)
             .globalKeyboardShortcut(.toggleEnabled)
-        switch state.listeningStatus {
-        case .needsPermission:
-            Button("Allow Input Monitoring…") { state.openInputMonitoringSettings() }
-        case .failed:
-            Button("Retry Listening") { state.updateKeyListening() }
-        case .off, .listening:
-            EmptyView()
-        }
+        InputMonitoringMenuItems(monitor: state.keyMonitor)
         Picker("Mode", selection: $state.mode) {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.inline)
         Divider()
         SongMenu(state: state)
-        SoundMenu(state: state)
-        Picker("Volume: \(state.volume)%", selection: $state.volume) {
-            ForEach(AppState.volumeLevels, id: \.self) { Text("\($0)%").tag($0) }
-        }
+        SoundMenu(sound: state.sound)
+        VolumePicker(sound: state.sound)
         Divider()
-        SettingsButton()
+        SettingsButton(windowID: SettingsView.windowID)
         Button("Quit Meloki") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
@@ -70,46 +64,6 @@ private struct SongMenu: View {
 
     private static func title(_ fileName: String) -> String {
         URL(filePath: fileName).deletingPathExtension().lastPathComponent
-    }
-}
-
-private struct SoundMenu: View {
-    @Bindable var state: AppState
-
-    var body: some View {
-        Menu("Sound: \(GeneralMIDI.instrumentName(program: state.program))") {
-            Picker("Sound Bank", selection: $state.soundBankName) {
-                Text("Built-in").tag(String?.none)
-                ForEach(state.soundBankNames, id: \.self) { Text($0).tag(Optional($0)) }
-            }
-            .pickerStyle(.inline)
-            if state.isUsingBuiltInFallback {
-                Text("Instrument not in this bank, using built-in")
-            }
-            Divider()
-            ForEach(GeneralMIDI.families) { family in
-                Picker(family.name, selection: $state.program) {
-                    ForEach(family.programs, id: \.self) { program in
-                        Text(GeneralMIDI.instrumentName(program: program)).tag(program)
-                    }
-                }
-            }
-            Divider()
-            Button("Add SoundFont…") { state.addSoundBanks() }
-            Button("Show Sounds Folder") { state.soundLibrary.showInFinder() }
-        }
-    }
-}
-
-private struct SettingsButton: View {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Button("Settings…") {
-            NSApp.activate()
-            openWindow(id: SettingsView.windowID)
-        }
-        .keyboardShortcut(",")
     }
 }
 
