@@ -1,4 +1,5 @@
 import Foundation
+import MIDICore
 
 /// How key presses step through a song.
 enum StepMode: String, CaseIterable, Identifiable {

@@ -2,16 +2,40 @@
 import PackageDescription
 
 let package = Package(
-    name: "MelokiKit",
+    name: "Meloki",
     platforms: [.macOS(.v26)],
     products: [
+        .library(name: "AppCore", targets: ["AppCore"]),
+        .library(name: "SoundCore", targets: ["SoundCore"]),
+        .library(name: "KeyboardInstrumentCore", targets: ["KeyboardInstrumentCore"]),
+        .library(name: "KeyListenerCore", targets: ["KeyListenerCore"]),
+        .library(name: "MIDICore", targets: ["MIDICore"]),
         .library(name: "MelokiKit", targets: ["MelokiKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", from: "3.0.0"),
     ],
     targets: [
-        .target(name: "MelokiKit", dependencies: ["KeyboardShortcuts"]),
-        .testTarget(name: "MelokiKitTests", dependencies: ["MelokiKit"]),
+        .target(name: "AppCore", dependencies: ["KeyboardShortcuts"]),
+        .target(name: "SoundCore", dependencies: ["AppCore"]),
+        .target(name: "KeyboardInstrumentCore", dependencies: ["AppCore", "SoundCore"]),
+        .target(name: "KeyListenerCore", dependencies: ["AppCore"]),
+        .target(name: "MIDICore"),
+        .target(
+            name: "MelokiKit",
+            dependencies: [
+                "AppCore",
+                "SoundCore",
+                "KeyboardInstrumentCore",
+                "KeyListenerCore",
+                "MIDICore",
+                "KeyboardShortcuts",
+            ]
+        ),
+        .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "KeyboardShortcuts"]),
+        .testTarget(name: "SoundCoreTests", dependencies: ["SoundCore"]),
+        .testTarget(name: "KeyboardInstrumentCoreTests", dependencies: ["KeyboardInstrumentCore", "SoundCore"]),
+        .testTarget(name: "MIDICoreTests", dependencies: ["MIDICore"]),
+        .testTarget(name: "MelokiKitTests", dependencies: ["MelokiKit", "AppCore", "MIDICore", "SoundCore"]),
     ]
 )

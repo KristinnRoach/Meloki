@@ -4,7 +4,7 @@ options:
   deploymentTarget:
     macOS: "26.0"
 packages:
-  MelokiKit:
+  Meloki:
     path: .
 targets:
   Meloki:
@@ -12,7 +12,8 @@ targets:
     platform: macOS
     sources: [App]
     dependencies:
-      - package: MelokiKit
+      - package: Meloki
+        product: MelokiKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.meloki.Meloki

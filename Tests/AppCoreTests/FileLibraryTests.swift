@@ -1,10 +1,10 @@
+import AppCore
 import Foundation
 import Testing
-@testable import MelokiKit
 
 struct FileLibraryTests {
     let library = FileLibrary(
-        directory: .temporaryDirectory.appending(path: "MelokiTests-\(UUID().uuidString)"),
+        directory: .temporaryDirectory.appending(path: "AppCoreTests-\(UUID().uuidString)"),
         fileTypes: []
     )
 
@@ -18,9 +18,7 @@ struct FileLibraryTests {
         #expect(library.fileNames() == [name])
         #expect(try Data(contentsOf: library.url(for: name)) == Data("two".utf8))
     }
-}
 
-extension FileLibraryTests {
     @Test func addingAFileFromTheLibraryKeepsIt() throws {
         let source = URL.temporaryDirectory.appending(path: "Sound \(UUID().uuidString).sf2")
         try Data("bank".utf8).write(to: source)

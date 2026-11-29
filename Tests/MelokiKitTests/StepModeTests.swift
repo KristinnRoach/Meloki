@@ -1,3 +1,4 @@
+import MIDICore
 import Testing
 @testable import MelokiKit
 

@@ -1,10 +1,10 @@
-/// Free mode's key layout: the middle letter row plays white keys from C (A S D F G H J K L ; '),
+/// Piano key layout on a computer keyboard: the middle letter row plays white keys from C (A S D F G H J K L ; '),
 /// the row above plays the black keys between them (W E · T Y U · O P), Z and X shift the octave.
 /// Uses physical key positions, so it works with any keyboard layout.
-struct PianoKeyboard {
-    static let octaveDownKeyCode: UInt16 = 6
-    static let octaveUpKeyCode: UInt16 = 7
-    static let octaves = -3...3
+public struct PianoKeyboard: Sendable {
+    public static let octaveDownKeyCode: UInt16 = 6
+    public static let octaveUpKeyCode: UInt16 = 7
+    public static let octaves = -3...3
 
     /// Semitones above C, by macOS virtual key code.
     private static let semitones: [UInt16: Int] = [
@@ -14,13 +14,15 @@ struct PianoKeyboard {
     private static let middleC = 60
 
     /// Octaves above or below middle C.
-    private(set) var octave = 0
+    public private(set) var octave = 0
 
-    func note(forKeyCode keyCode: UInt16) -> UInt8? {
+    public init() {}
+
+    public func note(forKeyCode keyCode: UInt16) -> UInt8? {
         Self.semitones[keyCode].map { UInt8(Self.middleC + octave * 12 + $0) }
     }
 
-    mutating func shiftOctave(by offset: Int) {
+    public mutating func shiftOctave(by offset: Int) {
         octave = min(max(octave + offset, Self.octaves.lowerBound), Self.octaves.upperBound)
     }
 }
