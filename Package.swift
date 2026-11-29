@@ -11,6 +11,7 @@ let package = Package(
         .library(name: "KeyListenerCore", targets: ["KeyListenerCore"]),
         .library(name: "MIDICore", targets: ["MIDICore"]),
         .library(name: "MelokiKit", targets: ["MelokiKit"]),
+        .library(name: "QuickKeyzKit", targets: ["QuickKeyzKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", from: "3.0.0"),
@@ -32,10 +33,20 @@ let package = Package(
                 "KeyboardShortcuts",
             ]
         ),
+        .target(
+            name: "QuickKeyzKit",
+            dependencies: [
+                "AppCore",
+                "SoundCore",
+                "KeyboardInstrumentCore",
+                "KeyboardShortcuts",
+            ]
+        ),
         .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "KeyboardShortcuts"]),
         .testTarget(name: "SoundCoreTests", dependencies: ["SoundCore"]),
         .testTarget(name: "KeyboardInstrumentCoreTests", dependencies: ["KeyboardInstrumentCore", "SoundCore"]),
         .testTarget(name: "MIDICoreTests", dependencies: ["MIDICore"]),
         .testTarget(name: "MelokiKitTests", dependencies: ["MelokiKit", "AppCore", "MIDICore", "SoundCore"]),
+        .testTarget(name: "QuickKeyzKitTests", dependencies: ["QuickKeyzKit", "KeyboardInstrumentCore"]),
     ]
 )
