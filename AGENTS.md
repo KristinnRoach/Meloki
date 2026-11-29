@@ -21,10 +21,11 @@ Two macOS menu bar apps in one repo sharing core Swift package modules: **Meloki
 - Signing: self-signed `Local Code Signing` cert, manual style. A stable identity keeps the Input Monitoring grant across rebuilds. `ENABLE_DEBUG_DYLIB: NO` is required with this cert (the app crashes at launch otherwise).
 - Add dependencies only when a feature needs them; prefer Apple frameworks (AVFoundation, AudioToolbox).
 - `IDERunDestination: Supported platforms ... is empty` from xcodebuild is harmless noise.
-- `make test` can't check focus, activation or menu bar behavior; ask the user to try those changes live before the final commit.
+- `make test` can't check focus, activation or menu bar behavior; ask the user to try those changes live before merging.
 - Tests: build state/controllers (`AppState`, `QuickKeyzState`, `SoundController`, `KeyboardInstrumentController`) with `isLive: false`, their own `UserDefaults` suite and a temp directory; mark suites that touch shared defaults `.serialized`.
 
 ## Decisions
+- Keep reusable non-app-specific code in generic, explicitly named `*Core` modules so future sibling apps can share it cleanly.
 - One "Enabled" toggle, hotkey and Esc turn each app's active state on or off. Meloki remembers its mode, while free mode and QuickKeyz always start off at launch because they take keyboard focus.
 - Imported songs and sounds are copied into each app's Application Support folder, so no security-scoped bookmarks are needed.
 - All three step modes stay until user testing picks a default.
