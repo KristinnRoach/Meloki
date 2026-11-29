@@ -5,6 +5,7 @@ XCODEBUILD_FLAGS ?=
 ARCH := $(shell uname -m)
 
 .PHONY: gen build build-meloki build-quickkeyz run run-meloki run-quickkeyz test clean
+.NOTPARALLEL:
 
 gen:
 	xcodegen generate --quiet
