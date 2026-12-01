@@ -59,7 +59,7 @@ public final class KeyboardInstrumentController {
     }
 
     public func hide() {
-        heldKeys.removeAll()
+        releaseHeldKeys()
         panel?.hide()
     }
 

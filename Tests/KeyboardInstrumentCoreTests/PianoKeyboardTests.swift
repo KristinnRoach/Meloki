@@ -120,4 +120,28 @@ struct KeyboardInstrumentControllerTests {
         #expect(fallback.keymap == .default)
         #expect(fallback.piano.keymap == .default)
     }
+
+    @Test func changingKeymapAndHidingOnlyReleaseInstrumentHeldNotes() {
+        let suite = "KeyboardInstrumentCoreTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let sound = SoundController(
+            defaults: defaults,
+            soundsDirectory: .temporaryDirectory.appending(path: "KeyboardInstrumentCoreTests-\(UUID().uuidString)"),
+            isLive: false
+        )
+        let controller = KeyboardInstrumentController(defaults: defaults, sound: sound, title: "Test", isLive: false)
+
+        controller.handleKeyDown(0x00)  // A in Major -> C3 (48)
+        sound.hold([(60, velocity: 100)], for: 0x01)  // Note held outside the instrument
+
+        controller.keymap = .piano
+        #expect(sound.heldNotes[0x00] == nil)
+        #expect(sound.heldNotes[0x01] == [60])
+
+        controller.handleKeyDown(0x06)  // Z in Piano -> C3 (48)
+        #expect(sound.heldNotes[0x06] == [48])
+        controller.hide()
+        #expect(sound.heldNotes[0x06] == nil)
+        #expect(sound.heldNotes[0x01] == [60])
+    }
 }

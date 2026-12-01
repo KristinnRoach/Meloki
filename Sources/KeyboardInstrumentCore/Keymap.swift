@@ -150,6 +150,8 @@ public enum Keymap: String, CaseIterable, Identifiable, Sendable {
 
     /// Contiguous chromatic layout: A/Q/1 rows each cover a full C-to-B octave (C3/C4/C5),
     /// and the 10-key Z row leads directly into A (D2–B2) with no missing semitones.
+    /// Assumes ISO physical rows where `Backslash` (B3) sits at the end of the home row;
+    /// on ANSI keyboards that key sits above Return.
     private static func makeChromaticNotes() -> [UInt16: Int] {
         var map: [UInt16: Int] = [:]
         let bottomRowStart = 48 - rows[0].count
