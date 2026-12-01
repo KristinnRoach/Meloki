@@ -26,6 +26,7 @@ Two macOS menu bar apps in one repo sharing core Swift package modules: **Meloki
 
 ## Decisions
 - Keep reusable non-app-specific code in generic, explicitly named `*Core` modules so future sibling apps can share it cleanly.
+- Keep note-producing and sound modules speaking standard MIDI note numbers (0–127) and velocities so future sibling apps can add CoreMIDI in/out cleanly.
 - One "Enabled" toggle, hotkey and Esc turn each app's active state on or off. Meloki remembers its mode, while free mode and QuickKeyz always start off at launch because they take keyboard focus.
 - Imported songs and sounds are copied into each app's Application Support folder, so no security-scoped bookmarks are needed.
 - All three step modes stay until user testing picks a default.
