@@ -35,7 +35,7 @@ public final class QuickKeyzState {
             isLive: isLive
         )
         self.sound = sound
-        let instrument = KeyboardInstrumentController(sound: sound, title: "QuickKeyz", isLive: isLive)
+        let instrument = KeyboardInstrumentController(defaults: defaults, sound: sound, title: "QuickKeyz", isLive: isLive)
         self.instrument = instrument
         guard isLive else { return }
 

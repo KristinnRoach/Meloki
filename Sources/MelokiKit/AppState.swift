@@ -96,7 +96,7 @@ public final class AppState {
             isLive: isLive
         )
         self.sound = sound
-        let instrument = KeyboardInstrumentController(sound: sound, title: "Free Mode", isLive: isLive)
+        let instrument = KeyboardInstrumentController(defaults: defaults, sound: sound, title: "Free Mode", isLive: isLive)
         self.instrument = instrument
         let keyMonitor = GlobalKeyMonitor(isLive: isLive)
         self.keyMonitor = keyMonitor

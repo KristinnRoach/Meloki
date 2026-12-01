@@ -24,6 +24,7 @@ struct QuickKeyzStateTests {
     @Test func startsOffWithDefaultSoundSettings() {
         let state = makeState()
         #expect(!state.isEnabled)
+        #expect(state.instrument.keymap == .major)
         #expect(state.sound.soundBankName == nil)
         #expect(state.sound.program == 0)
         #expect(state.sound.volume == 100)
@@ -32,12 +33,14 @@ struct QuickKeyzStateTests {
     @Test func soundSettingsPersistButStartsOffOnRelaunch() {
         let state = makeState()
         state.isEnabled = true
+        state.instrument.keymap = .minor
         state.sound.soundBankName = "Piano.sf2"
         state.sound.program = 4
         state.sound.volume = 60
 
         let relaunched = makeState()
         #expect(!relaunched.isEnabled)
+        #expect(relaunched.instrument.keymap == .minor)
         #expect(relaunched.sound.soundBankName == "Piano.sf2")
         #expect(relaunched.sound.program == 4)
         #expect(relaunched.sound.volume == 60)

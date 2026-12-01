@@ -79,20 +79,45 @@ struct PianoKeyboardTests {
 
 @MainActor
 struct KeyboardInstrumentControllerTests {
-    @Test func octaveKeysShiftControllerOctave() {
-        let suite = "KeyboardInstrumentCoreTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
+    private func makeController(defaults: UserDefaults) -> KeyboardInstrumentController {
         let sound = SoundController(
             defaults: defaults,
             soundsDirectory: .temporaryDirectory.appending(path: "KeyboardInstrumentCoreTests-\(UUID().uuidString)"),
             isLive: false
         )
-        let controller = KeyboardInstrumentController(sound: sound, title: "Test", isLive: false)
+        return KeyboardInstrumentController(defaults: defaults, sound: sound, title: "Test", isLive: false)
+    }
+
+    @Test func octaveKeysShiftControllerOctave() {
+        let suite = "KeyboardInstrumentCoreTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let controller = makeController(defaults: defaults)
 
         controller.handleKeyDown(PianoKeyboard.octaveUpKeyCode)
         #expect(controller.piano.octave == 1)
         controller.handleKeyDown(PianoKeyboard.octaveDownKeyCode)
         controller.handleKeyDown(PianoKeyboard.octaveDownKeyCode)
         #expect(controller.piano.octave == -1)
+    }
+
+    @Test func keymapPersistsAndFallsBackToDefaultWhenInvalid() {
+        let suite = "KeyboardInstrumentCoreTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+
+        let controller = makeController(defaults: defaults)
+        #expect(controller.keymap == .major)
+        #expect(controller.piano.keymap == .major)
+
+        controller.keymap = .piano
+        #expect(controller.piano.keymap == .piano)
+
+        let restored = makeController(defaults: defaults)
+        #expect(restored.keymap == .piano)
+        #expect(restored.piano.keymap == .piano)
+
+        defaults.set("nonexistent", forKey: "keymap")
+        let fallback = makeController(defaults: defaults)
+        #expect(fallback.keymap == .default)
+        #expect(fallback.piano.keymap == .default)
     }
 }

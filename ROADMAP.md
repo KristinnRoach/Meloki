@@ -6,9 +6,10 @@ Status overview only: one line per item, no implementation details.
 - [x] MVP: song mode, free mode, built-in sounds and SoundFonts, settings, public repo with CI
 - [x] Generative mode (random melody), volume setting, app build in CI
 - [x] Split out QuickKeyz app and shared core modules
+- [x] Preset keymaps (Major, Minor, Pentatonic, Chromatic, Piano) for QuickKeyz and free mode
 
 ## Next
-- [ ] Custom key maps for QuickKeyz and free mode
+- [ ] Custom user-defined keymaps for QuickKeyz and free mode
 - [ ] Decide whether to remove free mode from Meloki
 - [ ] QuickKeyz: optional visual keyboard HUD showing pressed keys and mapping
 - [ ] Song mode: try improvements and pick a default step mode
