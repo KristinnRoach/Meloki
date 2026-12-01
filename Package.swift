@@ -46,7 +46,10 @@ let package = Package(
         .testTarget(name: "SoundCoreTests", dependencies: ["SoundCore"]),
         .testTarget(name: "KeyboardInstrumentCoreTests", dependencies: ["KeyboardInstrumentCore", "SoundCore"]),
         .testTarget(name: "MIDICoreTests", dependencies: ["MIDICore"]),
-        .testTarget(name: "MelokiKitTests", dependencies: ["MelokiKit", "AppCore", "MIDICore", "SoundCore"]),
+        .testTarget(
+            name: "MelokiKitTests",
+            dependencies: ["MelokiKit", "AppCore", "KeyboardInstrumentCore", "MIDICore", "SoundCore"]
+        ),
         .testTarget(name: "QuickKeyzKitTests", dependencies: ["QuickKeyzKit", "KeyboardInstrumentCore"]),
     ]
 )

@@ -1,5 +1,6 @@
 import AppCore
 import AppKit
+import KeyboardInstrumentCore
 import KeyboardShortcuts
 import SoundCore
 import SwiftUI
@@ -16,6 +17,7 @@ public struct QuickKeyzMenuContent: View {
         Toggle("Enabled", isOn: $state.isEnabled)
             .globalKeyboardShortcut(.toggleQuickKeyz)
         Divider()
+        KeymapPicker(instrument: state.instrument)
         SoundMenu(sound: state.sound)
         VolumePicker(sound: state.sound)
         Divider()

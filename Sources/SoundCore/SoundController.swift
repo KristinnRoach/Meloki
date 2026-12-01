@@ -48,7 +48,7 @@ public final class SoundController {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let synth: Synth?
     /// Notes started by each key that is still held down, stopped when it is released.
-    @ObservationIgnored private var heldNotes: [UInt16: [UInt8]] = [:]
+    @ObservationIgnored public private(set) var heldNotes: [UInt16: [UInt8]] = [:]
 
     /// - Parameter isLive: false in tests, to skip loading audio instruments and starting the audio engine.
     public init(

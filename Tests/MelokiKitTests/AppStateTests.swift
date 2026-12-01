@@ -1,6 +1,7 @@
 import AppCore
 import CoreGraphics
 import Foundation
+import KeyboardInstrumentCore
 import MIDICore
 import Testing
 @testable import MelokiKit
@@ -27,6 +28,7 @@ struct AppStateTests {
         let state = makeState()
         #expect(state.isEnabled)
         #expect(state.mode == .generative)
+        #expect(state.instrument.keymap == .major)
         #expect(state.sound.soundBankName == nil)
         #expect(state.sound.program == 0)
         #expect(state.sound.volume == 100)
@@ -38,6 +40,7 @@ struct AppStateTests {
         let state = makeState()
         state.isEnabled = false
         state.mode = .free
+        state.instrument.keymap = .pentatonic
         state.sound.soundBankName = "Piano.sf2"
         state.sound.program = 12
         state.sound.volume = 40
@@ -46,6 +49,7 @@ struct AppStateTests {
         let restored = makeState()
         #expect(!restored.isEnabled)
         #expect(restored.mode == .free)
+        #expect(restored.instrument.keymap == .pentatonic)
         #expect(restored.sound.soundBankName == "Piano.sf2")
         #expect(restored.sound.program == 12)
         #expect(restored.sound.volume == 40)

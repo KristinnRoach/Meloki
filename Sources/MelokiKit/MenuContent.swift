@@ -1,5 +1,6 @@
 import AppCore
 import AppKit
+import KeyboardInstrumentCore
 import KeyboardShortcuts
 import KeyListenerCore
 import SoundCore
@@ -23,6 +24,7 @@ public struct MenuContent: View {
         .pickerStyle(.inline)
         Divider()
         SongMenu(state: state)
+        KeymapPicker(instrument: state.instrument)
         SoundMenu(sound: state.sound)
         VolumePicker(sound: state.sound)
         Divider()

@@ -11,7 +11,8 @@ Plain-English definitions for key terms in this project. Use these exact words i
 - **Song mode**: typing in any app plays the next step of the chosen song. Silent until a song is chosen.
   - *Not to confuse with*: the song itself (the MIDI file)
 - **Generative mode**: typing in any app plays notes Meloki makes up (for now, a random melody). The default mode in Meloki.
-- **Free mode**: Meloki's built-in piano mode — a small panel takes keyboard focus and the letter keys play a piano. Always starts off at launch.
+- **Free mode**: Meloki's built-in piano mode — a small panel takes keyboard focus and the keys play notes according to the chosen keymap. Always starts off at launch.
+- **Keymap**: how physical keyboard keys map to MIDI notes in QuickKeyz and free mode (Major, Minor, Pentatonic, Chromatic, or Piano).
 - **Step**: the notes one key press plays in song mode.
 - **Step mode**: how a song is split into steps: one track, all tracks, or one beat at a time (UI: "Each Key Plays").
   - *Avoid*: typing mode

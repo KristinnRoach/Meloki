@@ -7,7 +7,7 @@ Two macOS menu bar apps in one repo sharing core Swift package modules: **Meloki
 
 ## Layout
 - `Sources/`: Swift package modules (VS Code's Swift extension reads `Package.swift` directly):
-  - Shared core modules: `AppCore` (file library, floating key panel, settings, key/shortcut helpers), `SoundCore` (synth, General MIDI, sound controller & menus), `KeyboardInstrumentCore` (piano key layout, controller & indicator), `KeyListenerCore` (listen-only global key monitor), `MIDICore` (MIDI file parsing)
+  - Shared core modules: `AppCore` (file library, floating key panel, settings, key/shortcut helpers), `SoundCore` (synth, General MIDI, sound controller & menus), `KeyboardInstrumentCore` (keymaps, controller, picker & indicator), `KeyListenerCore` (listen-only global key monitor), `MIDICore` (MIDI file parsing)
   - App modules: `MelokiKit`, `QuickKeyzKit`
 - `Tests/`: Swift Testing tests per module
 - `Apps/`: thin `.app` wrappers only (`Apps/Meloki/`, `Apps/QuickKeyz/`: `@main`, entitlements). Keep logic out of them.
